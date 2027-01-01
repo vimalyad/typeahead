@@ -1,20 +1,16 @@
-# Search Typeahead
+# Typeahead
 
-[Deployment guide](deploy/README.md) · [Helm chart](deploy/helm/) · [Monitoring](deploy/monitoring/)
+Type a prefix and get up to ten suggestions ranked by popularity and recency. A Spring Boot service reads precomputed results from a trie and caches them across Redis shards. A second service consumes Kafka events and updates PostgreSQL. The next index rebuild incorporates the new ranking data.
 
-The query manager adds create, update and delete operations to the search interface. Keep write endpoints on a trusted network. The original performance measurements cover autocomplete, not these management operations.
+[Suggestion service](suggestion-service/) · [Ingestion service](ingestion-service/) · [Load-test results](load-test/RESULTS.md) · [Deployment guide](deploy/README.md) · [Monitoring](deploy/monitoring/)
 
-
-Low-latency search autocomplete: prefix suggestions ranked by **popularity and recency**, with
-every submitted search recorded so rankings stay current. Two Spring Boot (Java 21) services
-behind nginx, a 3-node Redis cache addressed by a consistent-hash ring, Kafka (KRaft) as a
-durable write-ahead log, PostgreSQL as the source of truth, and a React + Vite frontend.
+The recorded test with 200 virtual users measured 20.1 ms p95 directly and 25.7 ms through nginx. It used 300 weighted prefixes. These measurements cover autocomplete reads. Keep query management endpoints on a trusted network.
 
 ```
 type "iph"  ─▶  iphone 15 pro max case
                 iphone 15 pro case
                 iphone 13 case
-                …                         (≤ 10, ranked, < 25 ms p95, 99.8% cache hit)
+                …                         (up to 10 ranked suggestions)
 ```
 
 - **Read/write split** — suggestions are served from an in-memory ranked **trie**; a cache miss
