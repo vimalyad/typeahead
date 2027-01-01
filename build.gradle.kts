@@ -26,7 +26,8 @@ subprojects {
     }
 
     // Keep the security gate current between Spring Boot maintenance releases.
-    extra["tomcat.version"] = "11.0.25"
+    extra["tomcat.version"] = "11.0.29"
+    extra["kafka.version"] = "4.2.2"
     extra["jackson-bom.version"] = "3.1.7"
     dependencyLocking { lockAllConfigurations() }
 }
