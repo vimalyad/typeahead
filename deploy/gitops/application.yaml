@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: typeahead
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/vimalyad/typeahead.git
+  destinations:
+    - namespace: typeahead
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: typeahead
+  namespace: argocd
+spec:
+  project: typeahead
+  source:
+    repoURL: https://github.com/vimalyad/typeahead.git
+    targetRevision: main
+    path: deploy/helm
+    helm:
+      releaseName: typeahead
+      valueFiles:
+        - ../gitops/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: typeahead
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas

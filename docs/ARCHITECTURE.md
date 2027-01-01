@@ -143,7 +143,7 @@ And it buys nothing: one flush is one transaction whether it carries 50 rows or 
 - Write-then-commit ordering → **at-least-once**; a crash between them re-delivers events (worst case: small double-count).
 - The **durable Kafka log is the WAL** — events whose offset has not been committed survive a crash and are re-delivered on restart, so the in-flight buffer is never the only copy (a pure in-memory map would be at-most-once). Retention keeps `search-events` long enough to replay if needed.
 - Double-counting is acceptable: ranking needs only **approximate** counts. Exactness would need event-ID dedup or transactional offset commits — a deliberate trade-off.
-- Optional sampling alternative (rubric mentions it): count a sampled 1/k of events and multiply — an accuracy-for-throughput trade, distinct from the flush trigger.
+- Optional sampling alternative: count a sampled 1/k of events and multiply — an accuracy-for-throughput trade, distinct from the flush trigger.
 
 ### 5.4 Write reduction (evidence to report)
 
@@ -281,9 +281,7 @@ Service-level single-responsibility (distinct from SOLID, which governs *classes
 
 ---
 
-## 13. Design rationale (talking points)
-
-Defend each choice by its *reason*, not its label:
+## 13. Design rationale
 
 - **Read/write split** — serve path is latency-critical/stateless; ingestion is throughput-oriented/stateful; recompute must never touch read latency. The queue is the durable event log that decouples them.
 - **In-memory trie as miss path** — keeps Postgres off the per-request read path; a miss is microseconds. Cost: smaller measurable cache-win, accepted for fidelity.
@@ -294,13 +292,3 @@ Defend each choice by its *reason*, not its label:
 - **TTL jitter + single-flight** — defend the two distinct stampede shapes; load-bearing under load testing.
 
 > Honest framing: the microservice split, the queue, and (if added) DB sharding are deliberate learning artifacts demonstrating real architecture, not necessities at 100k queries. State that and defend each on principle.
-
----
-
-## 14. Rubric coverage
-
-| Component | Marks | Where |
-| --------- | ----- | ----- |
-| Basic implementation | 60 | Ingestion + UI (§3, §11), `/suggest` + `/search` (§4, §5), distributed cache via consistent hashing (§4.2), in-memory serving index (§4, §6). |
-| Trending searches | 20 | Lazy-decay scoring, blended ranking, build-time surfacing (§8). |
-| Batch writes | 20 | Aggregating buffer, size-or-timer whole-map flush, batched upsert, durability + rejected alternatives (§5). |

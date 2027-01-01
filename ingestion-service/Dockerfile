@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-FROM gradle:8.10.2-jdk21 AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 COPY . .
-RUN gradle :ingestion-service:bootJar --no-daemon
+RUN ./gradlew :ingestion-service:bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

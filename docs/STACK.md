@@ -19,7 +19,7 @@
 | DB access | Spring Data JPA (reads) + JdbcTemplate (batch upsert) | — |
 | Migrations | Flyway | — |
 | Reverse proxy / static | nginx (alpine) | — |
-| Frontend | React + Vite + TypeScript + Tailwind | React 18+, Vite 5+, Node 20+ |
+| Frontend | React + Vite + TypeScript + Tailwind | React 18+, Vite 8, Node 24 |
 | Metrics | Spring Boot Actuator + Micrometer | — |
 | Tests | JUnit 5 + Testcontainers | — |
 | Load testing | k6 (or Locust) | — |
@@ -41,7 +41,7 @@ Toolchain: pin Java 21 via the Gradle toolchain (`languageVersion = JavaLanguage
 
 ---
 
-## Backend — Spring Boot 3.x
+## Backend — Spring Boot 4.1
 
 Two Spring Boot apps (one per service from the architecture): **suggestion-service** (read) and **ingestion-service** (write). Shared value types (events, DTOs) can live in a small shared module or be duplicated — at this size, duplication is acceptable and avoids a coupling module.
 

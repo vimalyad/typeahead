@@ -49,3 +49,11 @@ kafka-data/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+.tools/
+.venv/
+reports/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan

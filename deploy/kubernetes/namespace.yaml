@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: typeahead
+  labels:
+    project: typeahead
+    session: "21"

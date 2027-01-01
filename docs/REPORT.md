@@ -7,8 +7,7 @@ three-node Redis cache addressed by a consistent-hash ring, and Kafka (KRaft) as
 write-ahead log. Frontend is React + Vite + TypeScript + Tailwind.
 
 > Companion design docs: [`ARCHITECTURE.md`](./ARCHITECTURE.md) (the *what/why*) and
-> [`STACK.md`](./STACK.md) (technology choices). This report is the consolidated submission and
-> reflects the system **as built and measured**.
+> [`STACK.md`](./STACK.md) (technology choices). These measurements describe the original search workload.
 
 ---
 

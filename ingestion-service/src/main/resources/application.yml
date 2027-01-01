@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/typeahead}
     username: ${SPRING_DATASOURCE_USERNAME:app}
-    password: ${SPRING_DATASOURCE_PASSWORD:app}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   flyway:
     enabled: true
     baseline-on-migrate: false

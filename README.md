@@ -1,5 +1,10 @@
 # Search Typeahead
 
+[Deployment guide](deploy/README.md) · [Helm chart](deploy/helm/) · [Monitoring](deploy/monitoring/)
+
+The query manager adds create, update and delete operations to the search interface. Keep write endpoints on a trusted network. The original performance measurements cover autocomplete, not these management operations.
+
+
 Low-latency search autocomplete: prefix suggestions ranked by **popularity and recency**, with
 every submitted search recorded so rankings stay current. Two Spring Boot (Java 21) services
 behind nginx, a 3-node Redis cache addressed by a consistent-hash ring, Kafka (KRaft) as a
@@ -65,7 +70,7 @@ A rendered diagram and a component-by-component explanation are in [`REPORT.md`]
 
 | Layer | Choice |
 | ----- | ------ |
-| Backend | Java 21 (virtual threads) · Spring Boot 3.3 · Gradle |
+| Backend | Java 21 (virtual threads) · Spring Boot 4.1 · Gradle |
 | Source of truth | PostgreSQL 16 (Flyway migrations) |
 | Cache | Redis 7 ×3 (standalone, consistent-hash ring via Lettuce) |
 | Event log | Apache Kafka 3.9 (KRaft mode — no Zookeeper) |
@@ -84,7 +89,7 @@ A rendered diagram and a component-by-component explanation are in [`REPORT.md`]
   Dockerfiles and Gradle runs in a container, so **no local JDK is needed**.
 - **Python 3 + `duckdb` + `huggingface-cli`** — only for the one-time dataset load
   (`pip install duckdb huggingface_hub`).
-- **Node 20+** — only if you want to run the frontend dev server (`npm run dev`) outside Docker.
+- **Node 24** — only if you want to run the frontend dev server (`npm run dev`) outside Docker.
 
 ---
 
