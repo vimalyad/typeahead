@@ -244,3 +244,7 @@ by hit/miss. Captured results: [`load-test/RESULTS.md`](./load-test/RESULTS.md).
 | [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | System design — the *what* and *why* |
 | [`STACK.md`](./docs/STACK.md) | Technology choices and rationale |
 | [`load-test/RESULTS.md`](./load-test/RESULTS.md) | Measured performance numbers |
+
+### Optional local reads
+
+[Compare the local trie to Redis-first lookups](load-test/LOCAL.md) for setup, tradeoffs, and results from 1.8 million measured HTTP requests.

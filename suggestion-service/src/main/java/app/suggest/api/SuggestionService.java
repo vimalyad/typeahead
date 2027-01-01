@@ -36,12 +36,16 @@ public class SuggestionService {
     private static final TypeReference<List<Suggestion>> LIST_TYPE = new TypeReference<>() {
     };
 
-    public record Result(List<Suggestion> suggestions, boolean cacheHit) {
+    public record Result(List<Suggestion> suggestions, String source) {
+        public boolean cacheHit() {
+            return "HIT".equals(source);
+        }
     }
 
     private final IndexBuilder indexBuilder;
     private final RedisRouter router;
     private final ObjectMapper mapper;
+    private final boolean localReads;
     private final long ttlSeconds;
     private final long jitterSeconds;
     private final Counter hits;
@@ -58,7 +62,9 @@ public class SuggestionService {
                              ObjectMapper mapper,
                              MeterRegistry metrics,
                              @Value("${app.cache.base-ttl-seconds:60}") long ttlSeconds,
-                             @Value("${app.cache.jitter-seconds:15}") long jitterSeconds) {
+                             @Value("${app.cache.jitter-seconds:15}") long jitterSeconds,
+                             @Value("${app.cache.local-reads:false}") boolean localReads) {
+        this.localReads = localReads;
         this.indexBuilder = indexBuilder;
         this.router = router;
         this.mapper = mapper;
@@ -73,18 +79,24 @@ public class SuggestionService {
     public Result suggest(String normalizedPrefix) {
         Index index = indexBuilder.live();
         if (index == null) {
-            return new Result(List.of(), false);
+            return new Result(List.of(), "MISS");
+        }
+        // Each immutable generation already contains ranked lists. Avoid network
+        // and JSON decoding when this replica serves its own snapshot directly.
+        if (localReads) {
+            loads.increment();
+            return new Result(index.topKFor(normalizedPrefix), "LOCAL");
         }
         String storageKey = CacheKeys.suggest(index.generation(), normalizedPrefix);
 
         String cached = router.get(normalizedPrefix, storageKey);
         if (cached != null) {
             hits.increment();
-            return new Result(deserialize(cached), true);
+            return new Result(deserialize(cached), "HIT");
         }
 
         misses.increment();
-        return new Result(loadSingleFlight(storageKey, normalizedPrefix, index), false);
+        return new Result(loadSingleFlight(storageKey, normalizedPrefix, index), "MISS");
     }
 
     /**

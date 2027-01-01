@@ -54,7 +54,7 @@ class SuggestionServiceSingleFlightTest {
 
         SimpleMeterRegistry metrics = new SimpleMeterRegistry();
         SuggestionService service = new SuggestionService(
-                indexBuilder, router.instance(), new ObjectMapper(), metrics, 60, 15);
+                indexBuilder, router.instance(), new ObjectMapper(), metrics, 60, 15, false);
 
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(CONCURRENCY);
@@ -122,5 +122,22 @@ class SuggestionServiceSingleFlightTest {
         int writes() {
             return writeCount;
         }
+    }
+
+    @Test
+    void localReadsFollowRebuildsWithoutAccessingRedis() {
+        IndexBuilder builder = mock(IndexBuilder.class);
+        Index first = mock(Index.class);
+        Index next = mock(Index.class);
+        when(builder.live()).thenReturn(null, first, next);
+        when(first.topKFor(PREFIX)).thenReturn(EXPECTED);
+        when(next.topKFor(PREFIX)).thenReturn(List.of());
+        RedisRouter redis = mock(RedisRouter.class);
+        var service = new SuggestionService(builder, redis, new ObjectMapper(),
+                new SimpleMeterRegistry(), 60, 15, true);
+        assertThat(service.suggest(PREFIX).suggestions()).isEmpty();
+        assertThat(service.suggest(PREFIX)).isEqualTo(new SuggestionService.Result(EXPECTED, "LOCAL"));
+        assertThat(service.suggest(PREFIX).suggestions()).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(redis);
     }
 }
