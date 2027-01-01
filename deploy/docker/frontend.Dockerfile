@@ -6,10 +6,13 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:782bb89768cc87b7f95c18b95baa1af250e5d451f26794f59363540161147c01
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 LABEL org.opencontainers.image.source="https://github.com/vimalyad/typeahead"
-COPY deploy/docker/nginx.conf /etc/nginx/conf.d/default.conf
+RUN apk upgrade --no-cache && apk add --no-cache 'nginx>=1.30.7-r0'
+COPY --chmod=644 deploy/docker/nginx-main.conf /etc/nginx/nginx.conf
+COPY --chmod=644 deploy/docker/nginx.conf /etc/nginx/site.conf
 COPY --from=build /workspace/dist /usr/share/nginx/html
+RUN chmod -R a+rX /usr/share/nginx/html
 USER 101:101
 EXPOSE 8080
-ENTRYPOINT ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["nginx", "-e", "stderr", "-g", "daemon off;"]
