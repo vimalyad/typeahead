@@ -33,11 +33,11 @@ public class SuggestController {
         // Split serving latency by cache outcome — the headline metric of the read path
         // (ARCHITECTURE §10). Percentiles are enabled for this timer in application.yml.
         Timer.builder("suggest.request")
-                .tag("cache", result.cacheHit() ? "hit" : "miss")
+                .tag("cache", result.source().toLowerCase(Locale.ROOT))
                 .register(metrics)
                 .record(System.nanoTime() - start, TimeUnit.NANOSECONDS);
         return ResponseEntity.ok()
-                .header("X-Cache", result.cacheHit() ? "HIT" : "MISS")
+                .header("X-Cache", result.source())
                 .body(result.suggestions());
     }
 }

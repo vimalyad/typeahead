@@ -4,7 +4,8 @@ WORKDIR /workspace
 COPY . ./
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon :ingestion-service:bootJar :suggestion-service:bootJar
 
-FROM eclipse-temurin:21-jre-alpine@sha256:51ab5e3302e7141ce665ca3ea85e8b5cd648eafbc3c0c90dd79d6537684e4555
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+RUN apk upgrade --no-cache
 LABEL org.opencontainers.image.source="https://github.com/vimalyad/typeahead"
 ARG SERVICE=ingestion-service
 ARG VERSION=local

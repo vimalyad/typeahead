@@ -20,6 +20,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 
     constraints {
+        implementation("org.xerial.snappy:snappy-java:1.1.10.9")
         implementation("at.yawk.lz4:lz4-java:1.11.4") {
             because("CVE-2026-106451: the Kafka client's lz4-java 1.10.1 is flagged HIGH by the dependency gate")
         }

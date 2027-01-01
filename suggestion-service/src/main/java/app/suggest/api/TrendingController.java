@@ -19,7 +19,7 @@ public class TrendingController {
     public ResponseEntity<List<Suggestion>> trending() {
         var result = suggestionService.trending();
         return ResponseEntity.ok()
-                .header("X-Cache", result.cacheHit() ? "HIT" : "MISS")
+                .header("X-Cache", result.source())
                 .body(result.suggestions());
     }
 }
